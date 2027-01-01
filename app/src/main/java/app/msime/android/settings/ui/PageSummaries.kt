@@ -60,7 +60,9 @@ class PageSummaries(private val context: Context) {
     )
 
     private fun translation(): String = state(
-        listOf(
+        listOfNotNull(
+            context.getString(R.string.design_section_translate_box).takeIf { on(SettingKeys.AndroidTranslateBox.KEY) }
+        ) + listOf(
             SettingKeys.GeneralCandidateTranslations.KEY to
                 (R.string.summary_from_chinese to SettingKeys.TencentTmtTargetLanguage.KEY),
             SettingKeys.GeneralEnglishCandidateTranslations.KEY to

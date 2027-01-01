@@ -31,6 +31,64 @@ summary = "AccessKey Secret，与 ID 成对"
 summary_en = "AccessKey Secret, paired with the ID"
 
 [[setting]]
+key = "android.translate_box"
+title_en = "Translate as you type"
+section_en = "Translate box"
+storage = "android.translate_box"
+type = "bool"
+default = false
+scope = "service"
+secret = false
+offline = "false"
+title = "边打边译"
+page = "online"
+section = "翻译框"
+order = 26
+level = "basic"
+summary = "点工具栏的「翻译」，打的字译好写进输入框"
+summary_en = "Tap Translate on the toolbar and what you type is translated into the text field"
+synonyms = ["翻译框", "整句翻译"]
+synonyms_en = ["translate sentences"]
+
+[[setting]]
+key = "android.translate_box_provider"
+title_en = "Translate box service"
+section_en = "Translate box"
+labels_en = ["Bilibili", "Tencent Cloud", "Alibaba Cloud", "Niutrans", "Self-hosted endpoint", "AI service"]
+storage = "android.translate_box_provider"
+type = "enum"
+default = "bilibili"
+values = ["bilibili", "tencent", "aliyun", "niutrans", "custom", "ai"]
+scope = "service"
+secret = false
+title = "翻译框用的服务"
+page = "online"
+section = "翻译框"
+order = 27
+labels = ["哔哩哔哩", "腾讯云", "阿里云", "小牛翻译", "自建接口", "AI 服务"]
+level = "basic"
+
+[[setting]]
+key = "android.translate_box_source"
+storage = "android.translate_box_source"
+type = "enum"
+default = "auto"
+values = ["auto", "zh", "en", "ja", "ko", "fr", "de", "es", "ru", "it", "th", "vi"]
+scope = "service"
+secret = false
+title = "翻译框源语言"
+
+[[setting]]
+key = "android.translate_box_target"
+storage = "android.translate_box_target"
+type = "enum"
+default = "en"
+values = ["zh", "en", "ja", "ko", "fr", "de", "es", "ru", "it", "th", "vi"]
+scope = "service"
+secret = false
+title = "翻译框目标语言"
+
+[[setting]]
 key = "bilibili_translate.model"
 title_en = "Bilibili translation model"
 section_en = "Translation"

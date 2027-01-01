@@ -158,6 +158,15 @@ class ProvidersTest {
     }
 
     @Test
+    fun bilibiliIsGivenRoomToAnswerALongText() {
+        reply = """{"choices":[{"message":{"content":"x"}}]}"""
+        translate("bilibili", listOf("好".repeat(100)))
+        assertEquals(400, sentJson().getInt("max_tokens"))
+        translate("bilibili", listOf("好".repeat(1000)))
+        assertEquals(2048, sentJson().getInt("max_tokens"))
+    }
+
+    @Test
     fun anUnknownBilibiliModelFallsBackToTheSmallOne() {
         preferences = preferences.copy(bilibiliModel = "other")
         reply = """{"choices":[{"message":{"content":"x"}}]}"""

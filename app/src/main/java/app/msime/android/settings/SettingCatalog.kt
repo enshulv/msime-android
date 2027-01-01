@@ -80,7 +80,8 @@ object SettingCatalog {
             chunk13() +
             chunk14() +
             chunk15() +
-            chunk16()
+            chunk16() +
+            chunk17()
 
     private fun chunk0(): List<SettingEntry> = listOf(
         SettingEntry(
@@ -818,6 +819,66 @@ object SettingCatalog {
             level = SettingLevel.BASIC
         ),
         SettingEntry(
+            key = "android.translate_box",
+            storage = "android.translate_box",
+            title = "边打边译",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Switch(default = false),
+            page = SettingPage.ONLINE,
+            section = "翻译框",
+            summary = "点工具栏的「翻译」，打的字译好写进输入框",
+            synonyms = listOf(
+                "翻译框",
+                "整句翻译"
+            ),
+            editor = "",
+            notice = "",
+            offline = "false",
+            level = SettingLevel.BASIC
+        ),
+        SettingEntry(
+            key = "android.translate_box_provider",
+            storage = "android.translate_box_provider",
+            title = "翻译框用的服务",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Choice(
+                names = listOf(
+                    "bilibili",
+                    "tencent",
+                    "aliyun",
+                    "niutrans",
+                    "custom",
+                    "ai"
+                ),
+                values = listOf(
+                    "bilibili",
+                    "tencent",
+                    "aliyun",
+                    "niutrans",
+                    "custom",
+                    "ai"
+                ),
+                labels = listOf(
+                    "哔哩哔哩",
+                    "腾讯云",
+                    "阿里云",
+                    "小牛翻译",
+                    "自建接口",
+                    "AI 服务"
+                ),
+                default = "bilibili",
+                prefixes = emptyList()
+            ),
+            page = SettingPage.ONLINE,
+            section = "翻译框",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.BASIC
+        ),
+        SettingEntry(
             key = "android.haptic_mode",
             storage = "haptic_mode",
             title = "按键震动",
@@ -1097,7 +1158,10 @@ object SettingCatalog {
             notice = "",
             offline = "false",
             level = SettingLevel.BASIC
-        ),
+        )
+    )
+
+    private fun chunk2(): List<SettingEntry> = listOf(
         SettingEntry(
             key = "input.default_ime_mode",
             storage = "input.default_ime_mode",
@@ -1160,10 +1224,7 @@ object SettingCatalog {
             notice = "",
             offline = "",
             level = SettingLevel.BASIC
-        )
-    )
-
-    private fun chunk2(): List<SettingEntry> = listOf(
+        ),
         SettingEntry(
             key = "android.popup_on_key_press",
             storage = "popup_on_key_press",
@@ -1536,7 +1597,10 @@ object SettingCatalog {
             notice = "",
             offline = "",
             level = SettingLevel.ADVANCED
-        ),
+        )
+    )
+
+    private fun chunk3(): List<SettingEntry> = listOf(
         SettingEntry(
             key = "tencent_tmt.secret_key",
             storage = "",
@@ -1566,10 +1630,7 @@ object SettingCatalog {
             notice = "",
             offline = "",
             level = SettingLevel.BASIC
-        )
-    )
-
-    private fun chunk3(): List<SettingEntry> = listOf(
+        ),
         SettingEntry(
             key = "aliyun_mt.secret_id",
             storage = "",
@@ -1955,7 +2016,10 @@ object SettingCatalog {
             notice = "",
             offline = "",
             level = SettingLevel.BASIC
-        ),
+        )
+    )
+
+    private fun chunk4(): List<SettingEntry> = listOf(
         SettingEntry(
             key = "association.prefix_completion",
             storage = "opt_prefix_completion",
@@ -1987,10 +2051,7 @@ object SettingCatalog {
             notice = "",
             offline = "",
             level = SettingLevel.ADVANCED
-        )
-    )
-
-    private fun chunk4(): List<SettingEntry> = listOf(
+        ),
         SettingEntry(
             key = "niutrans.app_id",
             storage = "",
@@ -2349,7 +2410,10 @@ object SettingCatalog {
             notice = "",
             offline = "",
             level = SettingLevel.ADVANCED
-        ),
+        )
+    )
+
+    private fun chunk5(): List<SettingEntry> = listOf(
         SettingEntry(
             key = "association.sentence_show_next_on_duplicate",
             storage = "association.sentence_show_next_on_duplicate",
@@ -2379,10 +2443,7 @@ object SettingCatalog {
             notice = "",
             offline = "",
             level = SettingLevel.BASIC
-        )
-    )
-
-    private fun chunk5(): List<SettingEntry> = listOf(
+        ),
         SettingEntry(
             key = "input.japanese_edit_by_kana",
             storage = "input.japanese_edit_by_kana",
@@ -2849,7 +2910,10 @@ object SettingCatalog {
             notice = "",
             offline = "",
             level = SettingLevel.ADVANCED
-        ),
+        )
+    )
+
+    private fun chunk6(): List<SettingEntry> = listOf(
         SettingEntry(
             key = "input.wubi_code_hint",
             storage = "wubi_hint_code",
@@ -2894,10 +2958,7 @@ object SettingCatalog {
             notice = "",
             offline = "",
             level = SettingLevel.ADVANCED
-        )
-    )
-
-    private fun chunk6(): List<SettingEntry> = listOf(
+        ),
         SettingEntry(
             key = "quanpin.autocorrect_insertion",
             storage = "extra_letter_correction",
@@ -3216,7 +3277,10 @@ object SettingCatalog {
             notice = "",
             offline = "",
             level = SettingLevel.ADVANCED
-        ),
+        )
+    )
+
+    private fun chunk7(): List<SettingEntry> = listOf(
         SettingEntry(
             key = "general.candidate_translation_phonetics",
             storage = "general.candidate_translation_phonetics",
@@ -3246,10 +3310,7 @@ object SettingCatalog {
             notice = "",
             offline = "",
             level = SettingLevel.ADVANCED
-        )
-    )
-
-    private fun chunk7(): List<SettingEntry> = listOf(
+        ),
         SettingEntry(
             key = "keybindings.toggle_english_candidates",
             storage = "keybindings.toggle_english_candidates",
@@ -3607,7 +3668,10 @@ object SettingCatalog {
             notice = "",
             offline = "",
             level = SettingLevel.ADVANCED
-        ),
+        )
+    )
+
+    private fun chunk8(): List<SettingEntry> = listOf(
         SettingEntry(
             key = "voice_input.polish_token_volcengine",
             storage = "",
@@ -3637,10 +3701,7 @@ object SettingCatalog {
             notice = "",
             offline = "",
             level = SettingLevel.BASIC
-        )
-    )
-
-    private fun chunk8(): List<SettingEntry> = listOf(
+        ),
         SettingEntry(
             key = "appearance.font",
             storage = "appearance.font",
@@ -3961,7 +4022,10 @@ object SettingCatalog {
             notice = "",
             offline = "",
             level = SettingLevel.ADVANCED
-        ),
+        )
+    )
+
+    private fun chunk9(): List<SettingEntry> = listOf(
         SettingEntry(
             key = "input.smart_punctuation_direct_letter",
             storage = "input.smart_punctuation_direct_letter",
@@ -3991,10 +4055,7 @@ object SettingCatalog {
             notice = "",
             offline = "",
             level = SettingLevel.SEARCH
-        )
-    )
-
-    private fun chunk9(): List<SettingEntry> = listOf(
+        ),
         SettingEntry(
             key = "voice_input.end_sound",
             storage = "voice_input.end_sound",
@@ -4344,7 +4405,10 @@ object SettingCatalog {
             notice = "",
             offline = "",
             level = SettingLevel.ADVANCED
-        ),
+        )
+    )
+
+    private fun chunk10(): List<SettingEntry> = listOf(
         SettingEntry(
             key = "voice_input.asr_model",
             storage = "voice_input.asr_model",
@@ -4392,10 +4456,7 @@ object SettingCatalog {
             notice = "",
             offline = "",
             level = SettingLevel.SEARCH
-        )
-    )
-
-    private fun chunk10(): List<SettingEntry> = listOf(
+        ),
         SettingEntry(
             key = "frequency_adjustment.japanese_mode",
             storage = "frequency_japanese_mode",
@@ -4762,7 +4823,10 @@ object SettingCatalog {
             notice = "",
             offline = "",
             level = SettingLevel.ADVANCED
-        ),
+        )
+    )
+
+    private fun chunk11(): List<SettingEntry> = listOf(
         SettingEntry(
             key = "helpcode.show_sp_helpcode_in_candidate_window",
             storage = "helpcode.show_sp_helpcode_in_candidate_window",
@@ -4792,10 +4856,7 @@ object SettingCatalog {
             notice = "",
             offline = "",
             level = SettingLevel.ADVANCED
-        )
-    )
-
-    private fun chunk11(): List<SettingEntry> = listOf(
+        ),
         SettingEntry(
             key = "voice_input.doubao_enable_itn",
             storage = "voice_input.doubao_enable_itn",
@@ -5095,7 +5156,10 @@ object SettingCatalog {
             notice = "",
             offline = "",
             level = SettingLevel.ADVANCED
-        ),
+        )
+    )
+
+    private fun chunk12(): List<SettingEntry> = listOf(
         SettingEntry(
             key = "voice_input.polish_prompt_custom_3",
             storage = "voice_input.polish_prompt_custom_3",
@@ -5125,10 +5189,7 @@ object SettingCatalog {
             notice = "",
             offline = "",
             level = SettingLevel.BASIC
-        )
-    )
-
-    private fun chunk12(): List<SettingEntry> = listOf(
+        ),
         SettingEntry(
             key = "helpcode.shuangpin_mid_sentence_helpcode_semicolon",
             storage = "helpcode.shuangpin_mid_sentence_helpcode_semicolon",
@@ -5419,7 +5480,10 @@ object SettingCatalog {
             notice = "",
             offline = "",
             level = SettingLevel.ADVANCED
-        ),
+        )
+    )
+
+    private fun chunk13(): List<SettingEntry> = listOf(
         SettingEntry(
             key = "android.grid_helpcode",
             storage = "opt_grid_helpcode",
@@ -5449,10 +5513,7 @@ object SettingCatalog {
             notice = "",
             offline = "",
             level = SettingLevel.ADVANCED
-        )
-    )
-
-    private fun chunk13(): List<SettingEntry> = listOf(
+        ),
         SettingEntry(
             key = "ai_assistant.endpoint_custom",
             storage = "ai_assistant.endpoint_custom",
@@ -5704,7 +5765,10 @@ object SettingCatalog {
             editor = "",
             notice = "",
             offline = ""
-        ),
+        )
+    )
+
+    private fun chunk14(): List<SettingEntry> = listOf(
         SettingEntry(
             key = "ai_assistant.model_jev",
             storage = "ai_assistant.model_jev",
@@ -5732,10 +5796,7 @@ object SettingCatalog {
             editor = "",
             notice = "",
             offline = ""
-        )
-    )
-
-    private fun chunk14(): List<SettingEntry> = listOf(
+        ),
         SettingEntry(
             key = "ai_assistant.model_moonshot",
             storage = "ai_assistant.model_moonshot",
@@ -5987,7 +6048,10 @@ object SettingCatalog {
             editor = "",
             notice = "",
             offline = ""
-        ),
+        )
+    )
+
+    private fun chunk15(): List<SettingEntry> = listOf(
         SettingEntry(
             key = "ai_assistant.token_volcengine",
             storage = "",
@@ -6015,10 +6079,7 @@ object SettingCatalog {
             editor = "",
             notice = "",
             offline = ""
-        )
-    )
-
-    private fun chunk15(): List<SettingEntry> = listOf(
+        ),
         SettingEntry(
             key = "android.engine_scheme",
             storage = "",
@@ -6366,6 +6427,121 @@ object SettingCatalog {
             offline = ""
         ),
         SettingEntry(
+            key = "android.translate_box_source",
+            storage = "android.translate_box_source",
+            title = "翻译框源语言",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Choice(
+                names = listOf(
+                    "auto",
+                    "zh",
+                    "en",
+                    "ja",
+                    "ko",
+                    "fr",
+                    "de",
+                    "es",
+                    "ru",
+                    "it",
+                    "th",
+                    "vi"
+                ),
+                values = listOf(
+                    "auto",
+                    "zh",
+                    "en",
+                    "ja",
+                    "ko",
+                    "fr",
+                    "de",
+                    "es",
+                    "ru",
+                    "it",
+                    "th",
+                    "vi"
+                ),
+                labels = listOf(
+                    "auto",
+                    "zh",
+                    "en",
+                    "ja",
+                    "ko",
+                    "fr",
+                    "de",
+                    "es",
+                    "ru",
+                    "it",
+                    "th",
+                    "vi"
+                ),
+                default = "auto",
+                prefixes = emptyList()
+            ),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = ""
+        ),
+        SettingEntry(
+            key = "android.translate_box_target",
+            storage = "android.translate_box_target",
+            title = "翻译框目标语言",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Choice(
+                names = listOf(
+                    "zh",
+                    "en",
+                    "ja",
+                    "ko",
+                    "fr",
+                    "de",
+                    "es",
+                    "ru",
+                    "it",
+                    "th",
+                    "vi"
+                ),
+                values = listOf(
+                    "zh",
+                    "en",
+                    "ja",
+                    "ko",
+                    "fr",
+                    "de",
+                    "es",
+                    "ru",
+                    "it",
+                    "th",
+                    "vi"
+                ),
+                labels = listOf(
+                    "zh",
+                    "en",
+                    "ja",
+                    "ko",
+                    "fr",
+                    "de",
+                    "es",
+                    "ru",
+                    "it",
+                    "th",
+                    "vi"
+                ),
+                default = "en",
+                prefixes = emptyList()
+            ),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = ""
+        ),
+        SettingEntry(
             key = "general.diagnostic_log",
             storage = "general.diagnostic_log",
             title = "诊断日志",
@@ -6464,7 +6640,10 @@ object SettingCatalog {
             editor = "",
             notice = "",
             offline = ""
-        ),
+        )
+    )
+
+    private fun chunk16(): List<SettingEntry> = listOf(
         SettingEntry(
             key = "input.japanese_dictionary_hinted",
             storage = "input.japanese_dictionary_hinted",
@@ -6522,10 +6701,7 @@ object SettingCatalog {
             editor = "",
             notice = "",
             offline = ""
-        )
-    )
-
-    private fun chunk16(): List<SettingEntry> = listOf(
+        ),
         SettingEntry(
             key = "statistics.retention",
             storage = "statistics.retention",
@@ -6813,7 +6989,10 @@ object SettingCatalog {
             editor = "",
             notice = "",
             offline = ""
-        ),
+        )
+    )
+
+    private fun chunk17(): List<SettingEntry> = listOf(
         SettingEntry(
             key = "sync.webdav_username",
             storage = "sync.webdav_username",
@@ -6856,7 +7035,8 @@ object SettingEnglish {
                 chunk9() +
                 chunk10() +
                 chunk11() +
-                chunk12()
+                chunk12() +
+                chunk13()
             ).toMap()
 
     private fun chunk0(): List<Pair<String, SettingNames>> = listOf(
@@ -7524,6 +7704,33 @@ object SettingEnglish {
             unit = "",
             notice = ""
         ),
+        "android.translate_box" to SettingNames(
+            title = "Translate as you type",
+            section = "Translate box",
+            summary = "Tap Translate on the toolbar and what you type is translated into the text field",
+            synonyms = listOf(
+                "translate sentences"
+            ),
+            labels = emptyList(),
+            unit = "",
+            notice = ""
+        ),
+        "android.translate_box_provider" to SettingNames(
+            title = "Translate box service",
+            section = "Translate box",
+            summary = "",
+            synonyms = emptyList(),
+            labels = listOf(
+                "Bilibili",
+                "Tencent Cloud",
+                "Alibaba Cloud",
+                "Niutrans",
+                "Self-hosted endpoint",
+                "AI service"
+            ),
+            unit = "",
+            notice = ""
+        ),
         "android.uppercase_literal" to SettingNames(
             title = "Keep input that starts with a capital",
             section = "Sentences and completion",
@@ -7532,7 +7739,10 @@ object SettingEnglish {
             labels = emptyList(),
             unit = "",
             notice = ""
-        ),
+        )
+    )
+
+    private fun chunk3(): List<Pair<String, SettingNames>> = listOf(
         "android.vibrate_amplitude" to SettingNames(
             title = "Vibration strength",
             section = "Key feedback",
@@ -7550,10 +7760,7 @@ object SettingEnglish {
             labels = emptyList(),
             unit = " ms",
             notice = ""
-        )
-    )
-
-    private fun chunk3(): List<Pair<String, SettingNames>> = listOf(
+        ),
         "android.vibrate_ms" to SettingNames(
             title = "Key press vibration length",
             section = "Key feedback",
@@ -7741,7 +7948,10 @@ object SettingEnglish {
             labels = emptyList(),
             unit = "",
             notice = ""
-        ),
+        )
+    )
+
+    private fun chunk4(): List<Pair<String, SettingNames>> = listOf(
         "association.prefix_completion_min_chars" to SettingNames(
             title = "Characters before completing long words",
             section = "Sentences and completion",
@@ -7761,10 +7971,7 @@ object SettingEnglish {
             labels = emptyList(),
             unit = "",
             notice = ""
-        )
-    )
-
-    private fun chunk4(): List<Pair<String, SettingNames>> = listOf(
+        ),
         "association.sentence_show_next_on_duplicate" to SettingNames(
             title = "Show the next sentence when one repeats",
             section = "Sentences and completion",
@@ -7950,7 +8157,10 @@ object SettingEnglish {
             labels = emptyList(),
             unit = "",
             notice = ""
-        ),
+        )
+    )
+
+    private fun chunk5(): List<Pair<String, SettingNames>> = listOf(
         "general.cn_en_mixed_input_first_page_count" to SettingNames(
             title = "English candidates on the first page",
             section = "Mixed-in content",
@@ -7968,10 +8178,7 @@ object SettingEnglish {
             labels = emptyList(),
             unit = "",
             notice = ""
-        )
-    )
-
-    private fun chunk5(): List<Pair<String, SettingNames>> = listOf(
+        ),
         "general.emoji_mixed_input" to SettingNames(
             title = "Emoji in candidates",
             section = "What candidates include",
@@ -8135,7 +8342,10 @@ object SettingEnglish {
             labels = emptyList(),
             unit = "",
             notice = ""
-        ),
+        )
+    )
+
+    private fun chunk6(): List<Pair<String, SettingNames>> = listOf(
         "helpcode.show_qp_helpcode_in_candidate_window" to SettingNames(
             title = "Show helpcodes on full pinyin candidates",
             section = "Helpcode",
@@ -8153,10 +8363,7 @@ object SettingEnglish {
             labels = emptyList(),
             unit = "",
             notice = ""
-        )
-    )
-
-    private fun chunk6(): List<Pair<String, SettingNames>> = listOf(
+        ),
         "helpcode.shuangpin_direct_helpcode" to SettingNames(
             title = "Direct helpcode for double pinyin",
             section = "Helpcode",
@@ -8327,7 +8534,10 @@ object SettingEnglish {
             labels = emptyList(),
             unit = "",
             notice = ""
-        ),
+        )
+    )
+
+    private fun chunk7(): List<Pair<String, SettingNames>> = listOf(
         "input.english_commit_with_space" to SettingNames(
             title = "Add a space after an English word",
             section = "English",
@@ -8345,10 +8555,7 @@ object SettingEnglish {
             labels = emptyList(),
             unit = "",
             notice = ""
-        )
-    )
-
-    private fun chunk7(): List<Pair<String, SettingNames>> = listOf(
+        ),
         "input.enumeration_comma_backslash" to SettingNames(
             title = "Backslash types an enumeration comma",
             section = "Punctuation and spacing",
@@ -8546,7 +8753,10 @@ object SettingEnglish {
             labels = emptyList(),
             unit = "",
             notice = ""
-        ),
+        )
+    )
+
+    private fun chunk8(): List<Pair<String, SettingNames>> = listOf(
         "input.smart_punctuation_repeat_to_chinese" to SettingNames(
             title = "Repeat a key for Chinese punctuation",
             section = "Punctuation and spacing",
@@ -8564,10 +8774,7 @@ object SettingEnglish {
             labels = emptyList(),
             unit = "",
             notice = ""
-        )
-    )
-
-    private fun chunk8(): List<Pair<String, SettingNames>> = listOf(
+        ),
         "input.word_to_character" to SettingNames(
             title = "Pick a character from a word",
             section = "Picking and paging",
@@ -8742,7 +8949,10 @@ object SettingEnglish {
             labels = emptyList(),
             unit = "",
             notice = ""
-        ),
+        )
+    )
+
+    private fun chunk9(): List<Pair<String, SettingNames>> = listOf(
         "network.proxy_mode" to SettingNames(
             title = "Proxy",
             section = "Network and keys",
@@ -8764,10 +8974,7 @@ object SettingEnglish {
             labels = emptyList(),
             unit = "",
             notice = ""
-        )
-    )
-
-    private fun chunk9(): List<Pair<String, SettingNames>> = listOf(
+        ),
         "niutrans.apikey" to SettingNames(
             title = "Niutrans API Key",
             section = "Translation keys",
@@ -8969,7 +9176,10 @@ object SettingEnglish {
             labels = emptyList(),
             unit = "",
             notice = ""
-        ),
+        )
+    )
+
+    private fun chunk10(): List<Pair<String, SettingNames>> = listOf(
         "utility.date_time_mode" to SettingNames(
             title = "Date and time mode T",
             section = "Quick modes",
@@ -8987,10 +9197,7 @@ object SettingEnglish {
             labels = emptyList(),
             unit = "",
             notice = ""
-        )
-    )
-
-    private fun chunk10(): List<Pair<String, SettingNames>> = listOf(
+        ),
         "utility.jianpin_mode" to SettingNames(
             title = "Super abbreviation mode J",
             section = "Quick modes",
@@ -9163,7 +9370,10 @@ object SettingEnglish {
             labels = emptyList(),
             unit = "",
             notice = ""
-        ),
+        )
+    )
+
+    private fun chunk11(): List<Pair<String, SettingNames>> = listOf(
         "voice_input.asr_token_groq" to SettingNames(
             title = "Recognition key (Groq)",
             section = "Service keys",
@@ -9181,10 +9391,7 @@ object SettingEnglish {
             labels = emptyList(),
             unit = "",
             notice = ""
-        )
-    )
-
-    private fun chunk11(): List<Pair<String, SettingNames>> = listOf(
+        ),
         "voice_input.asr_token_openai" to SettingNames(
             title = "Recognition key (OpenAI)",
             section = "Service keys",
@@ -9360,7 +9567,10 @@ object SettingEnglish {
             labels = emptyList(),
             unit = "",
             notice = ""
-        ),
+        )
+    )
+
+    private fun chunk12(): List<Pair<String, SettingNames>> = listOf(
         "voice_input.polish_model" to SettingNames(
             title = "Polishing model",
             section = "Polishing details",
@@ -9378,10 +9588,7 @@ object SettingEnglish {
             labels = emptyList(),
             unit = "",
             notice = ""
-        )
-    )
-
-    private fun chunk12(): List<Pair<String, SettingNames>> = listOf(
+        ),
         "voice_input.polish_prompt_custom_2" to SettingNames(
             title = "Custom polishing prompt 2",
             section = "Polishing details",
@@ -9568,7 +9775,10 @@ object SettingEnglish {
             labels = emptyList(),
             unit = "",
             notice = ""
-        ),
+        )
+    )
+
+    private fun chunk13(): List<Pair<String, SettingNames>> = listOf(
         "voice_input.stream_inline_preedit" to SettingNames(
             title = "Put recognized text into the field as you speak",
             section = "Recording",

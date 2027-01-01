@@ -38,7 +38,7 @@ class SettingsApplication(
         val engine = engine() ?: return
         screen.readLayoutChoice()
         configurator.apply(engine, screen.keyboardType)
-        applyEditor(service.currentInputEditorInfo?.inputType ?: 0)
+        applyEditor(screen.inputType)
         clipboard.setLimit(settings.clipboardLimit())
         applyMode()
         screen.restyleIfChanged()

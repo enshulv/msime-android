@@ -14,6 +14,7 @@ fun OnlineFeature.title(): Int = when (this) {
     OnlineFeature.CLOUD -> R.string.consent_cloud
     OnlineFeature.AI -> R.string.consent_ai
     OnlineFeature.TRANSLATION -> R.string.consent_translation
+    OnlineFeature.TYPED_TRANSLATION -> R.string.consent_typed_translation
     OnlineFeature.VOICE -> R.string.consent_voice
     OnlineFeature.SYNC -> R.string.consent_sync
     OnlineFeature.COMMUNITY -> R.string.consent_community
@@ -25,6 +26,7 @@ private fun OnlineFeature.sends(): Int = when (this) {
     OnlineFeature.CLOUD -> R.string.consent_sends_cloud
     OnlineFeature.AI -> R.string.consent_sends_ai
     OnlineFeature.TRANSLATION -> R.string.consent_sends_translation
+    OnlineFeature.TYPED_TRANSLATION -> R.string.consent_sends_typed_translation
     OnlineFeature.VOICE -> R.string.consent_sends_voice
     OnlineFeature.SYNC -> R.string.consent_sends_sync
     OnlineFeature.COMMUNITY -> R.string.consent_sends_community

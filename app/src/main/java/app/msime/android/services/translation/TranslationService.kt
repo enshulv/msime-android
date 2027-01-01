@@ -40,4 +40,15 @@ internal fun post(
     secrets = secrets
 )
 
+internal fun NetRequest.sentFor(feature: NetFeature) = NetRequest(
+    feature = feature,
+    provider = provider,
+    endpoint = endpoint,
+    timeouts = timeouts,
+    method = method,
+    headers = headers,
+    body = body,
+    secrets = secrets
+)
+
 internal fun identityOf(vararg parts: String): String = Signing.sha256(parts.joinToString("\n").toByteArray()).take(32)

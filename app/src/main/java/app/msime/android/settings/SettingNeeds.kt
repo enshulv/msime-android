@@ -333,6 +333,7 @@ object SettingNeeds {
                     !recognizer.cloud
                 }
             ),
+            SettingKeys.AndroidTranslateBoxProvider.KEY to listOf(turnedOn(SettingKeys.AndroidTranslateBox)),
             SettingKeys.TranslationProvider.KEY to listOf(chinese),
             SettingKeys.GeneralCandidateTranslationShowPos.KEY to listOf(chinese),
             SettingKeys.GeneralCandidateTranslationSingleSense.KEY to listOf(chinese),

@@ -42,6 +42,7 @@ class RegisteredFeaturesTest {
             "JapaneseSupport",
             "VoiceHost",
             "TranslationFeature",
+            "TranslateBox",
             "ClipboardLockFollower",
             "EnglishPhrasesFeature",
             "LanguageModelFeature",

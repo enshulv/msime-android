@@ -36,6 +36,8 @@ class KeyboardChrome(
 
         fun openSettings()
 
+        fun openTranslation() {}
+
         fun openDictionary()
 
         fun openClipboard()

@@ -92,6 +92,7 @@
     <string name="design_section_candidate_opt">候选优化</string>
     <string name="design_section_cloud">云候选</string>
     <string name="design_section_ai_assistant">AI 联想</string>
+    <string name="design_section_translate_box">翻译框</string>
     <string name="design_section_cn_candidates">中文候选</string>
     <string name="design_section_en_candidates">英文候选</string>
     <string name="design_section_translation_services">服务与密钥</string>

@@ -6,6 +6,7 @@ enum class NetFeature(val followsInput: Boolean, val needsConsent: Boolean, val 
     CLOUD(true, true),
     AI(true, true),
     TRANSLATION(true, true),
+    TYPED_TRANSLATION(true, true),
     VOICE(true, true),
     SYNC(false, true),
     COMMUNITY(false, true, hasSwitch = false),

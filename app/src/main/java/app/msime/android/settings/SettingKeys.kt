@@ -864,6 +864,86 @@ object SettingKeys {
         const val MAX_ITEMS = 6
     }
 
+    object AndroidTranslateBox : BooleanSetting("android.translate_box", false) {
+        const val KEY = "android.translate_box"
+        const val STORAGE = "android.translate_box"
+        const val DEFAULT = false
+    }
+
+    object AndroidTranslateBoxProvider :
+        ChoiceSetting(
+            "android.translate_box_provider",
+            "bilibili",
+            listOf("bilibili", "tencent", "aliyun", "niutrans", "custom", "ai")
+        ) {
+        const val KEY = "android.translate_box_provider"
+        const val STORAGE = "android.translate_box_provider"
+        const val DEFAULT = "bilibili"
+        val VALUES =
+            listOf(
+                "bilibili",
+                "tencent",
+                "aliyun",
+                "niutrans",
+                "custom",
+                "ai"
+            )
+        fun read(stored: String?): String = if (stored != null && stored in VALUES) stored else DEFAULT
+    }
+
+    object AndroidTranslateBoxSource :
+        ChoiceSetting(
+            "android.translate_box_source",
+            "auto",
+            listOf("auto", "zh", "en", "ja", "ko", "fr", "de", "es", "ru", "it", "th", "vi")
+        ) {
+        const val KEY = "android.translate_box_source"
+        const val STORAGE = "android.translate_box_source"
+        const val DEFAULT = "auto"
+        val VALUES =
+            listOf(
+                "auto",
+                "zh",
+                "en",
+                "ja",
+                "ko",
+                "fr",
+                "de",
+                "es",
+                "ru",
+                "it",
+                "th",
+                "vi"
+            )
+        fun read(stored: String?): String = if (stored != null && stored in VALUES) stored else DEFAULT
+    }
+
+    object AndroidTranslateBoxTarget :
+        ChoiceSetting(
+            "android.translate_box_target",
+            "en",
+            listOf("zh", "en", "ja", "ko", "fr", "de", "es", "ru", "it", "th", "vi")
+        ) {
+        const val KEY = "android.translate_box_target"
+        const val STORAGE = "android.translate_box_target"
+        const val DEFAULT = "en"
+        val VALUES =
+            listOf(
+                "zh",
+                "en",
+                "ja",
+                "ko",
+                "fr",
+                "de",
+                "es",
+                "ru",
+                "it",
+                "th",
+                "vi"
+            )
+        fun read(stored: String?): String = if (stored != null && stored in VALUES) stored else DEFAULT
+    }
+
     object AndroidUppercaseLiteral : BooleanSetting("opt_uppercase_literal", true) {
         const val KEY = "android.uppercase_literal"
         const val STORAGE = "opt_uppercase_literal"

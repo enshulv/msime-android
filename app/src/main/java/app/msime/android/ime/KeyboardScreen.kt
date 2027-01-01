@@ -48,7 +48,8 @@ class KeyboardScreen(
     private val japanese: () -> JapaneseSupport,
     private val unified: () -> UnifiedPanelController,
     private val clips: () -> ClipboardController,
-    private val switcher: () -> KeyboardSwitcher
+    private val switcher: () -> KeyboardSwitcher,
+    private val translation: () -> TranslateBox
 ) : InputController.Host,
     KeyboardChrome.Host {
     var root: FrameLayout? = null
@@ -170,9 +171,7 @@ class KeyboardScreen(
 
     fun applyKeyboardLayout() {
         val keyboard = keyboard ?: return
-        val info = service.currentInputEditorInfo
-        keyboard.setEnterIcon(EditorTraits.enterIcon(info), EditorTraits.enterWord(info))
-        keyboard.setNewlineAllowed(EditorTraits.takesNewline(service.currentInputEditorInfo?.inputType ?: 0))
+        showEnter()
         val zhuyin = ready() && engine()!!.zhuyinActive()
         keyboard.setLayout(
             quickModes.layout()
@@ -187,6 +186,21 @@ class KeyboardScreen(
         keepPasswordFromSpeech(keyboard)
         chrome().swipe.applyFor(keyboardType, languages.mode, editor.policy == TextPolicy.LITERAL)
     }
+
+    val inputType: Int get() = editor.inputType
+
+    fun showEnter() {
+        val info = editor.info
+        keyboard?.setEnterIcon(EditorTraits.enterIcon(info), EditorTraits.enterWord(info))
+        keyboard?.setNewlineAllowed(EditorTraits.takesNewline(editor.inputType))
+    }
+
+    fun openChoices(heading: Int, items: List<MenuPanel.Item>) {
+        openSurface(Surface.Menu)
+        menuPanel?.setItems(items, heading, ::closePanels)
+    }
+
+    override fun openTranslation() = translation().toggle()
 
     private fun keepPasswordFromSpeech(keyboard: KeyboardView) {
         val secret = isPasswordField(service.currentInputEditorInfo?.inputType ?: 0)
@@ -217,6 +231,7 @@ class KeyboardScreen(
         }
         load().settle(engine.composing())
         val preedit = shownPreedit(engine, settings)
+        val preeditStyle = if (editor.ownField) PreeditStyle.IN_OWN_FIELD else preeditStyle
         val composing = engine.composing()
         if (composing) {
             val inline = preeditStyle.inline(languages.mode, preedit.keys, preedit.inline)

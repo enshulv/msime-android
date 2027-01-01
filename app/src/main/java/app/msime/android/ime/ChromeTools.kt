@@ -15,7 +15,6 @@ import app.msime.android.panels.ToolbarTool
 import app.msime.android.settings.BooleanSetting
 import app.msime.android.settings.PunctuationLock
 import app.msime.android.settings.SettingKeys
-import app.msime.android.settings.SettingsActivity
 import app.msime.android.settings.SettingsStore
 import app.msime.android.settings.ToolbarSettings
 import app.msime.android.settings.read
@@ -75,12 +74,7 @@ class ChromeTools(
 
             ToolbarTool.SKIN -> context?.startScreen(SkinsActivity::class.java)
 
-            ToolbarTool.TRANSLATE -> context?.let {
-                val intent = Intent(it, SettingsActivity::class.java)
-                    .putExtra(SettingsActivity.EXTRA_DESIGN_PAGE, "translation")
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                it.startActivity(intent)
-            }
+            ToolbarTool.TRANSLATE -> host.openTranslation()
 
             ToolbarTool.DICTIONARY -> host.openDictionary()
 

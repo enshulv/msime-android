@@ -43,6 +43,8 @@ import app.msime.android.ime.ServiceHardwareSurface
 import app.msime.android.ime.ServiceRecords
 import app.msime.android.ime.SettingsApplication
 import app.msime.android.ime.StateDump
+import app.msime.android.ime.TranslateBox
+import app.msime.android.ime.TranslateBoxHost
 import app.msime.android.ime.TranslationFeature
 import app.msime.android.ime.UnifiedPanelController
 import app.msime.android.ime.VoiceHost
@@ -83,6 +85,7 @@ open class MsimeInputService : app.msime.android.ime.FullScreenInputService() {
     private lateinit var screen: KeyboardScreen
     private lateinit var preferences: SettingsApplication
     private lateinit var keys: KeyDispatch
+    private lateinit var translate: TranslateBox
 
     private val privacy = PrivacyGate()
     private val editor = EditorGateway({ currentInputConnection }, { currentInputEditorInfo }) { features.wrote(it) }
@@ -138,7 +141,8 @@ open class MsimeInputService : app.msime.android.ime.FullScreenInputService() {
             { japanese },
             { unified },
             { clips },
-            { switcher }
+            { switcher },
+            { translate }
         )
         input = InputController({ liveEngine }, editor, languages, settings, records, privacy, screen)
         features.add(OnlineSuggestions(this, { liveEngine }, privacy, settings, screen::update) { languages.mode })
@@ -153,11 +157,14 @@ open class MsimeInputService : app.msime.android.ime.FullScreenInputService() {
         load = EngineLoad(EngineStartup(this, settings, japanese), this, records, privacy, ::loaded)
         val clipboard = clipboardHistory(this, settings)
         InputFeedbacks.init(this)
-        features.add(VoiceHost(this, editor, { engine.takeIf { load.ready } }, screen::hidePanel))
+        val voice = VoiceHost(this, editor, { engine.takeIf { load.ready } }, screen::hidePanel).also(features::add)
         engine = MsimeEngine()
         val translation =
             TranslationFeature(this, settings, privacy, input, { languages.mode }, screen::update) { liveEngine }
         features.add(translation)
+        val app = EditorGateway({ currentInputConnection }, { currentInputEditorInfo })
+        val boxed = TranslateBoxHost({ input }, languages, screen, { preferences }, recovery, voice, features)
+        translate = TranslateBox(this, settings, privacy, editor, app, boxed).also(features::add)
         val editing = CandidateLongPress.Editing(
             { liveEngine },
             screen::update
@@ -239,8 +246,8 @@ open class MsimeInputService : app.msime.android.ime.FullScreenInputService() {
         InputFeedbacks.syncSystemPrefs(this)
         WindowInsetsRules.prepareForTyping(window?.window, screen.root)
         if (!hardwareSurface.keepingComposition) {
-            engine?.let { input.startOver(restarting) }
-            if (load.ready) preferences.apply()
+            engine?.takeUnless { editor.ownField }?.let { input.startOver(restarting) }
+            if (load.ready && !(editor.ownField && liveEngine.composing())) preferences.apply()
         }
         screen.hidePanel()
         screen.closeExpanded()
@@ -255,6 +262,7 @@ open class MsimeInputService : app.msime.android.ime.FullScreenInputService() {
         if (finishingInput) screen.abandonTouchesExceptTyping() else screen.abandonTouches()
         if (load.ready) engine?.saveUserDictionary()
         screen.hidePanel()
+        if (!finishingInput) translate.hidden()
         features.inputViewFinished()
         super.onFinishInputView(finishingInput)
     }
@@ -277,11 +285,11 @@ open class MsimeInputService : app.msime.android.ime.FullScreenInputService() {
         features.inputStarted(attribute, restarting)
         val inputType = attribute?.inputType ?: 0
         privacy.onEditor(inputType, attribute?.imeOptions ?: 0)
-        preferences.applyEditor(inputType)
+        preferences.applyEditor(editor.inputType)
         records.editorOpened(settings)
         input.disarm()
         languages.enter(isPasswordField(inputType), restarting, privacy.permit(), attribute?.packageName)
-        if (!hardwareSurface.keepingComposition) {
+        if (!hardwareSurface.keepingComposition && !editor.ownField) {
             hardware.start(attribute?.packageName)
             engine?.let { input.startOver(restarting) }
         }
@@ -310,6 +318,7 @@ open class MsimeInputService : app.msime.android.ime.FullScreenInputService() {
     ) {
         super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd)
         editor.forgetReadAhead()
+        if (translate.appMoved(newSelStart, newSelEnd, candidatesEnd)) return
         features.selectionChanged(newSelStart, newSelEnd, candidatesStart, candidatesEnd)
     }
 
@@ -319,7 +328,7 @@ open class MsimeInputService : app.msime.android.ime.FullScreenInputService() {
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean =
-        keys.keyDown(keyCode, event) ?: super.onKeyDown(keyCode, event)
+        keys.keyDown(keyCode, event) ?: translate.unclaimed(event) ?: super.onKeyDown(keyCode, event)
 
     override fun onKeyUp(keyCode: Int, event: KeyEvent?): Boolean = keys.keyUp(event) || super.onKeyUp(keyCode, event)
 

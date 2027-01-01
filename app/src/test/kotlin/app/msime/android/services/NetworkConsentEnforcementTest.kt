@@ -152,6 +152,17 @@ class NetworkConsentEnforcementTest {
     }
 
     @Test
+    fun agreeingToSendCandidatesDoesNotAgreeToSendWhatIsTypedToTranslate() {
+        translateWith("custom")
+        settings.setString(SettingKeys.CustomTranslationEndpoint.STORAGE, "${server.url}/translate")
+        settings.setBool(SettingKeys.AndroidTranslateBox.STORAGE, true)
+        settings.setString(SettingKeys.AndroidTranslateBoxProvider.STORAGE, "custom")
+        notices.accept(notices.offer(NetFeature.TRANSLATION))
+        assertTrue(notices.agreed(NetFeature.TRANSLATION))
+        assertTrue(notices.pending(NetFeature.TYPED_TRANSLATION))
+    }
+
+    @Test
     fun translationByAiStaysHomeWithoutARecord() {
         translateWith("ai")
         customAi()

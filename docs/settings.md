@@ -116,6 +116,10 @@
 | `android.theme_auto` | 开 |  | 跟随壁纸取色 | [android-shell](features/android-shell.md) |
 | `android.theme_seed` | -13735089 | -2147483648 到 2147483647 | 手选主题色 | [android-shell](features/android-shell.md) |
 | `android.toolbar_items` | settings, translate, skin, clipboard | settings, trad, clipboard, emoji, phrases, symbols, punct, width, one_handed, dictionary, hide, ai, keyboard, resize, translate, skin | 工具栏项 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
+| `android.translate_box` | 关 |  | 边打边译 | [translation](features/translation.md) |
+| `android.translate_box_provider` | bilibili | bilibili, tencent, aliyun, niutrans, custom, ai | 翻译框用的服务 | [translation](features/translation.md) |
+| `android.translate_box_source` | auto | auto, zh, en, ja, ko, fr, de, es, ru, it, th, vi | 翻译框源语言 | [translation](features/translation.md) |
+| `android.translate_box_target` | en | zh, en, ja, ko, fr, de, es, ru, it, th, vi | 翻译框目标语言 | [translation](features/translation.md) |
 | `android.uppercase_literal` | 开 |  | 大写开头原样输入 | [local-modes](features/local-modes.md) |
 | `android.vibrate_amplitude` | 0 | 0 到 255 | 震动强度 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.vibrate_long_ms` | 0 | 0 到 100 | 长按震动时长 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
