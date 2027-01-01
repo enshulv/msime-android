@@ -27,6 +27,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import app.msime.android.R
 import app.msime.android.core.MsimeEngine
+import app.msime.android.input.InputFeedbacks
 import app.msime.android.theme.Fonts
 import app.msime.android.theme.ThemeManager
 import kotlin.math.ceil
@@ -737,6 +738,7 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
                 } else if (button == BUTTON_SINGLE) {
                     choose(true)
                 } else if (idx >= 0) {
+                    InputFeedbacks.sound(context, SoundEffect.STANDARD)
                     listener?.onCandidateSelected(idx)
                 }
                 return true

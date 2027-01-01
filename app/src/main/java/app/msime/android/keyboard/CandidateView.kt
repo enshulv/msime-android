@@ -27,6 +27,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import app.msime.android.R
 import app.msime.android.core.MsimeEngine
+import app.msime.android.input.InputFeedbacks
 import app.msime.android.settings.SettingsStore
 import app.msime.android.theme.Fonts
 import app.msime.android.theme.ThemeManager
@@ -642,6 +643,7 @@ class CandidateView : View {
         val kept = pressed?.takeIf { stayed }
         val index = kept?.indexIn(candidates.size) { candidates[it].text } ?: slotAt(x, y)
         if (index >= 0) {
+            InputFeedbacks.sound(context, SoundEffect.STANDARD)
             listener.onCandidateSelected(index)
         } else if (pressed == null && candidates.isEmpty() && preedit.isNotEmpty()) {
             listener.onExpand()
