@@ -92,6 +92,7 @@ class InputController(
 
     private val watch = CursorWatch()
     private val pairs = PairedMarks()
+    private var sliding: SlideEraser? = null
     private var recording = false
     private var engineMayHoldPairs = false
     private var closed = false
@@ -134,6 +135,7 @@ class InputController(
             if (start != end) pairs.selected(editor.selected())
             when {
                 watch.selects(start, end) -> forgetTyping()
+                sliding?.open == true -> Unit
                 watch.moved(start, end) -> forgetRecords()
             }
             return
@@ -573,6 +575,22 @@ class InputController(
 
     fun readAheadOfClear() {
         if (!closed && editor.inputType != InputType.TYPE_NULL && !engine().composing()) editor.readAhead()
+    }
+
+    fun eraser(): SlideEraser? {
+        if (closed || editor.inputType == InputType.TYPE_NULL) return null
+        if (!engine().composing()) {
+            forgetTyping()
+            return TextEraser.over(editor).also { sliding = it }
+        }
+        if (!spellingPinyin() || engine().pickedText().isNotEmpty()) return null
+        return SpellingEraser.over(editor, engine(), host::refresh)
+    }
+
+    fun erased(restored: Boolean) {
+        if (!restored) forgetRecords()
+        host.refresh()
+        followShift()
     }
 
     fun clear(spellingOnly: Boolean): Wiped? {

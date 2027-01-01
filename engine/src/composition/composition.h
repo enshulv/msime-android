@@ -110,6 +110,7 @@ class Composition {
     bool grid_remove_last();
     bool grid_remove_next();
     bool grid_move_caret(size_t position);
+    bool has_key_before_caret() const { return grid_.helpcode.open || grid_caret() > 0; }
     size_t grid_caret() const { return caret_ ? *caret_ : raw_.size(); }
     bool type_helpcode(char ch);
     bool pick_helpcode(const GridChoice &choice);

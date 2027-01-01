@@ -63,15 +63,15 @@ class SlideThenHoldTest {
     private fun hold() = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(HELD_MS))
 
     @Test
-    fun holdingAfterSwipingDeleteLeftWithNothingSpelledDeletesNothing() {
-        val field = Editors.direct("abcdef")
+    fun holdingAfterSlidingDeleteLeftDeletesNothingMoreThanTheSlide() {
+        val field = Editors.direct("一二三四五六")
         val delete = press(field, KeyAction.Delete)
 
         delete.move(-PAST_THE_SLOP)
         hold()
         delete.up(-PAST_THE_SLOP)
 
-        assertEquals("abcdef", field.text)
+        assertEquals("一二三", field.text)
     }
 
     @Test
@@ -98,32 +98,6 @@ class SlideThenHoldTest {
         delete.up(0f, -PAST_THE_SLOP)
 
         assertEquals("", field.text)
-    }
-
-    @Test
-    fun aDeleteHeldStillKeepsRepeating() {
-        val field = Editors.direct("abcdef")
-        val delete = press(field, KeyAction.Delete)
-
-        hold()
-        hold()
-        delete.up()
-
-        assertEquals("", field.text)
-    }
-
-    @Test
-    fun aRepeatAlreadyRunningGoesOnWhenTheFingerDrifts() {
-        val field = Editors.direct("abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz")
-        val delete = press(field, KeyAction.Delete)
-
-        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(1500))
-        val before = field.text.length
-        delete.move(-PAST_THE_SLOP)
-        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(200))
-        delete.up(-PAST_THE_SLOP)
-
-        assertEquals(before - 4, field.text.length)
     }
 
     @Test

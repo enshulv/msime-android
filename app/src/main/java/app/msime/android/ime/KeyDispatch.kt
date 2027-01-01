@@ -9,6 +9,7 @@ import android.view.KeyEvent
 import app.msime.android.R
 import app.msime.android.core.MsimeEngine
 import app.msime.android.keyboard.CandidateView
+import app.msime.android.keyboard.EraseStops
 import app.msime.android.keyboard.ExpandedCandidateView
 import app.msime.android.keyboard.KeyAction
 import app.msime.android.keyboard.KeyboardLayouts
@@ -40,6 +41,7 @@ class KeyDispatch(
     private val hints by lazy { HomeHints(service) }
 
     private var holdingSpace = false
+    private var eraser: SlideEraser? = null
 
     private fun ready() = load().ready
 
@@ -155,6 +157,28 @@ class KeyDispatch(
     override fun spellingHeld(): Boolean = engine()?.composing() == true
 
     override fun canClear(spellingOnly: Boolean): Boolean = engine() != null && ready() && input.canClear(spellingOnly)
+
+    override fun eraseBegins(): EraseStops? {
+        if (engine() == null || !ready()) return null
+        hardware.softKey()
+        val begun = input.eraser() ?: return null
+        eraser = begun
+        features.softKey()
+        return begun.stops
+    }
+
+    override fun eraseTo(count: Int): Boolean {
+        if (eraser?.eraseTo(count) != true) return false
+        if (count > 0) recovery.take()
+        return true
+    }
+
+    override fun eraseEnds(cancelled: Boolean) {
+        val ending = eraser ?: return
+        eraser = null
+        val restored = ending.finish(cancelled)
+        if (ending.here) input.erased(restored)
+    }
 
     override fun onClear(spellingOnly: Boolean): Boolean {
         if (engine() == null || !ready()) return false

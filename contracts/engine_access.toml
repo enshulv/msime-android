@@ -121,6 +121,11 @@ HelpcodeNative = [
     "inputPagedHelpcode",
     "takesSemicolon",
 ]
+PeelNative = [
+    "begin",
+    "peel",
+    "end",
+]
 JapaneseNative = [
     "nativeLoadDictionary",
     "nativeNotice",

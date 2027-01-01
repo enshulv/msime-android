@@ -81,6 +81,9 @@ class DeleteSlideClearTest {
 
         fun raise(by: Float) = send(MotionEvent.ACTION_MOVE, key.centerX(), key.centerY() - by)
 
+        fun slide(by: Float, raised: Float = 0f) =
+            send(MotionEvent.ACTION_MOVE, key.centerX() - by, key.centerY() - raised)
+
         fun farAway() = send(MotionEvent.ACTION_MOVE, 20f, -200f)
 
         fun up() = send(MotionEvent.ACTION_UP, key.centerX(), key.top - WINDOW_ABOVE_KEY)
@@ -262,6 +265,7 @@ class DeleteSlideClearTest {
     @Test
     fun releasingAfterSlidingBackOffTheWindowClearsNothingFurther() {
         val field = Editors.direct("x".repeat(200))
+        field.select(199, 200)
         val finger = finger(field)
         finger.down()
         finger.hold()
@@ -272,13 +276,14 @@ class DeleteSlideClearTest {
         finger.hold()
         finger.up()
 
-        assertTrue(left.isNotEmpty())
+        assertTrue("${left.length}", left.length in 1..199)
         assertEquals(left, field.text)
     }
 
     @Test
     fun releasingWithoutSlidingKeepsWhatTheRepeatLeft() {
         val field = Editors.direct("x".repeat(200))
+        field.select(199, 200)
         val finger = finger(field)
         finger.down()
         finger.hold()
@@ -286,7 +291,7 @@ class DeleteSlideClearTest {
 
         finger.up()
 
-        assertTrue(left.isNotEmpty())
+        assertTrue("${left.length}", left.length in 1..199)
         assertEquals(left, field.text)
         assertFalse(finger.shown)
     }
@@ -446,8 +451,76 @@ class DeleteSlideClearTest {
     }
 
     @Test
+    fun slidingLeftAfterTheHoldPutsTheWindowAwayAndDeletesOneByOne() {
+        val field = Editors.direct("一二三四五六")
+        val finger = finger(field)
+        finger.down()
+        finger.hold()
+        assertTrue(finger.shown)
+        assertEquals("一二三四五六", field.text)
+
+        finger.slide(26f)
+        assertFalse(finger.shown)
+        assertEquals("一二三四", field.text)
+        finger.slide(26f, raised = 60f)
+        finger.up()
+
+        assertEquals("一二三四", field.text)
+    }
+
+    @Test
+    fun oncePointedUpTheSlideNeverTurnsIntoDeletingOneByOne() {
+        val field = Editors.direct("一二三四五六")
+        val finger = finger(field)
+        finger.down()
+        finger.hold()
+        finger.slide(6f, raised = 20f)
+        finger.slide(80f)
+        assertEquals("一二三四五六", field.text)
+        finger.cancel()
+
+        assertEquals("一二三四五六", field.text)
+    }
+
+    @Test
+    fun theSlideStillDeletesAfterAClearWasTakenBack() {
+        val field = Editors.direct("一二三四五六")
+        val finger = finger(field)
+        slideClear(finger)
+        assertEquals("", field.text)
+        finger.down()
+        finger.raise(-40f)
+        finger.upBelow(40f)
+        assertEquals("一二三四五六", field.text)
+
+        finger.down()
+        finger.hold()
+        finger.slide(26f)
+        finger.upBelow(0f)
+
+        assertEquals("一二三四", field.text)
+    }
+
+    @Test
+    fun driftingLeftWhileTheRepeatRunsLeavesItRunning() {
+        val field = Editors.direct("x".repeat(200))
+        field.select(199, 200)
+        val finger = finger(field)
+        finger.down()
+        finger.hold()
+        finger.slide(30f)
+        val drifted = field.text.length
+        finger.hold()
+
+        assertTrue("$drifted", drifted in 2..199)
+        assertTrue(field.text, field.text.length < drifted)
+        finger.up()
+    }
+
+    @Test
     fun aSmallRiseChoosesNothingButStopsTheRepeatForGood() {
         val field = Editors.direct("x".repeat(200))
+        field.select(199, 200)
         val finger = finger(field)
         finger.down()
         finger.hold()
@@ -459,7 +532,7 @@ class DeleteSlideClearTest {
         finger.hold()
         finger.up()
 
-        assertTrue(left.isNotEmpty())
+        assertTrue("${left.length}", left.length in 1..199)
         assertEquals(left, field.text)
     }
 
@@ -515,6 +588,7 @@ class DeleteSlideClearTest {
     @Test
     fun theWindowStaysWhileTheFingerStaysEvenOverAnEmptiedField() {
         val field = Editors.direct("abc")
+        field.select(1, 3)
         val finger = finger(field)
 
         finger.down()
@@ -546,6 +620,7 @@ class DeleteSlideClearTest {
     @Test
     fun theRepeatStartsSlowlyEnoughToSlideUp() {
         val field = Editors.direct("x".repeat(200))
+        field.select(199, 200)
         val finger = finger(field)
 
         finger.down()

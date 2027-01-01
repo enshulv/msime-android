@@ -22,6 +22,17 @@
 
 namespace msime {
 
+namespace {
+
+struct Peeled {
+    Composition whole;
+    LandingTrail landings;
+    uint64_t version;
+    size_t keys;
+};
+
+} // namespace
+
 struct Session::Impl {
     Resources resources;
     pipeline::Learner learner;
@@ -29,6 +40,7 @@ struct Session::Impl {
     SessionOptions options;
     Composition composition;
     LandingTrail landings;
+    std::optional<Peeled> peeled;
     std::unordered_set<std::string> kept_as_typed;
     pipeline::LocalCandidates local;
     std::vector<Candidate> shown;
@@ -287,6 +299,40 @@ bool Session::backspace() {
     if (!impl_->scheme().erase_from(impl_->composition, impl_->options, impl_->editing())) return false;
     requery();
     return true;
+}
+
+size_t Session::begin_peel() {
+    const int caret = impl_->composition.view().caret;
+    impl_->peeled.reset();
+    if (impl_->composition.view().grid.helpcode.open) return 0;
+    const size_t keys = caret == kCaretAtEnd ? impl_->composition.raw().size() : static_cast<size_t>(caret);
+    if (keys > 0) impl_->peeled = Peeled{impl_->composition, impl_->landings, impl_->composition.version(), keys};
+    return keys;
+}
+
+bool Session::peel(size_t keys) {
+    std::optional<Peeled> &peeled = impl_->peeled;
+    if (!peeled || peeled->version != impl_->composition.version()) {
+        peeled.reset();
+        return false;
+    }
+    state<PunctuationPolicy>().interrupt();
+    state<PunctuationPolicy>().forget_pairs();
+    Composition &composition = impl_->composition;
+    composition = peeled->whole;
+    impl_->landings = peeled->landings;
+    composition.touch();
+    const size_t kept = composition.raw().size() - std::min(keys, peeled->keys);
+    while (composition.raw().size() > kept && composition.has_key_before_caret()) {
+        if (!impl_->scheme().erase_from(composition, impl_->options, impl_->editing())) break;
+    }
+    requery();
+    peeled->version = composition.version();
+    return true;
+}
+
+void Session::end_peel() {
+    impl_->peeled.reset();
 }
 
 void Session::clear_composition() {

@@ -77,7 +77,7 @@ class ClearRecoveryTest {
 
         fun move(dy: Float, dx: Float = 0f) = send(MotionEvent.ACTION_MOVE, dx, dy)
 
-        fun up() = send(MotionEvent.ACTION_UP, 0f, 0f)
+        fun up(dx: Float = 0f) = send(MotionEvent.ACTION_UP, dx, 0f)
 
         fun hold(millis: Long = HOLD) = shadowOf(Looper.getMainLooper()).idleFor(millis, TimeUnit.MILLISECONDS)
 
@@ -494,16 +494,19 @@ class ClearRecoveryTest {
     }
 
     @Test
-    fun holdingOnWithTextBeforeTheCursorStillDeletesIt() {
-        val (field, finger) = spellingClearedAfter("abcdefgh")
+    fun holdingOnWithTextBeforeTheCursorOpensTheRulerAndDropsTheUndoLine() {
+        val (field, finger) = spellingClearedAfter("春夏秋冬山川湖海")
 
         finger.down()
         finger.hold(HOLD)
-        assertEquals("abcdefgh", field.text)
+        assertEquals("春夏秋冬山川湖海", field.text)
         finger.hold(1_000)
-        assertTrue(field.text, field.text.length < 8)
+        assertEquals("春夏秋冬山川湖海", field.text)
         assertEquals(CLEAR, label(finger))
-        finger.up()
+        finger.move(0f, -60f)
+        assertTrue(field.text, field.text.length < 8)
+        assertEquals(null, label(finger))
+        finger.up(-60f)
         later(100)
 
         assertEquals(CLEAR, looked(finger))
@@ -560,32 +563,62 @@ class ClearRecoveryTest {
     }
 
     @Test
-    fun whatRepeatedDeletingRemovedCannotBeUndone() {
-        val field = Editors.direct("abcdefgh")
-        val finger = Finger(ServiceHarness(editor = field))
+    fun aRulerThatDeletedNothingLeavesTheUndo() {
+        val (_, finger) = spellingClearedAfter("春夏秋冬山川湖海")
         finger.down()
-        finger.hold(10_000)
+        finger.hold(HOLD)
+        finger.hold(1_000)
         finger.up()
         later(100)
-        assertEquals("", field.text)
 
-        assertEquals(null, looked(finger))
+        assertEquals("$CLEAR\n$UNDO", looked(finger))
     }
 
     @Test
-    fun clearingAfterRepeatedDeletingGivesBackOnlyWhatTheClearTook() {
-        val field = Editors.direct("x".repeat(200))
+    fun whatSlidingRemovedCannotBeUndone() {
+        val field = Editors.direct("春夏秋冬山川湖海")
+        val finger = Finger(ServiceHarness(editor = field))
+        erasedBySliding(finger)
+        assertTrue(field.text, field.text.length in 1..7)
+
+        assertEquals(CLEAR, looked(finger))
+    }
+
+    @Test
+    fun slidingBackLeavesTheClearWindowForTheNextPress() {
+        val field = Editors.direct("春夏秋冬山川湖海")
         val finger = Finger(ServiceHarness(editor = field))
         finger.down()
-        finger.hold(1_000)
-        val left = field.text
-        finger.move(-60f)
+        finger.hold()
+        finger.move(0f, -60f)
+        finger.move(0f)
         finger.up()
+        later(100)
+        assertEquals("春夏秋冬山川湖海", field.text)
+
+        assertEquals(CLEAR, looked(finger))
+    }
+
+    @Test
+    fun clearingAfterSlidingGivesBackOnlyWhatTheClearTook() {
+        val field = Editors.direct("春".repeat(200))
+        val finger = Finger(ServiceHarness(editor = field))
+        erasedBySliding(finger)
+        val left = field.text
+        finger.clear()
         later(100)
         assertEquals("", field.text)
 
         gives(field, finger, left)
         assertTrue(left.length in 1..199)
+    }
+
+    private fun erasedBySliding(finger: Finger) {
+        finger.down()
+        finger.hold()
+        finger.move(0f, -60f)
+        finger.up(-60f)
+        later(100)
     }
 
     private fun readsOf(harness: ServiceHarness) = harness.traffic.filter { it.startsWith("read ") }

@@ -169,6 +169,7 @@
     <string name="key_face_retype">重输</string>
     <string name="key_face_newline">换行</string>
     <string name="key_face_emoji">表情</string>
+    <string name="erase_sliding">左滑删除，右滑还原，松手生效</string>
     <string name="clear_by_sliding">上滑清空</string>
     <string name="clear_on_release">松手清空</string>
     <string name="clear_action">清空</string>
