@@ -13,13 +13,17 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
+private const val FULL_PINYIN = 0
+private const val SHUANGPIN = 1
+
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "zh-rCN")
 class InlinePreeditByModeTest {
-    private fun shown(style: String?, compose: ServiceHarness.() -> Unit): String {
+    private fun shown(style: String?, scheme: Int = 0, compose: ServiceHarness.() -> Unit): String {
         val edit = settingsPreferences().edit().clear()
             .putBoolean("keybindings.toggle_japanese_ctrl_shift_r", true)
             .putBoolean("utility.r_mode", true)
+            .putInt("chinese_scheme", scheme)
         if (style != null) edit.putString("appearance.field_preedit_style", style)
         edit.commit()
         val harness = ServiceHarness()
@@ -30,9 +34,9 @@ class InlinePreeditByModeTest {
     }
 
     private fun assertUnchangedByTheDefault(compose: ServiceHarness.() -> Unit) {
-        val before = shown("pinyin", compose)
-        assertEquals(before, shown(null, compose))
-        assertEquals(before, shown("raw", compose))
+        val before = shown("pinyin", compose = compose)
+        assertEquals(before, shown(null, compose = compose))
+        assertEquals(before, shown("raw", compose = compose))
     }
 
     private fun ServiceHarness.quick(mode: Char, text: String) {
@@ -81,6 +85,16 @@ class InlinePreeditByModeTest {
                     press(KeyAction.Space)
                 }
             )
+        }
+    }
+
+    @Test
+    fun capitalsShowInTheFieldWhileTyping() {
+        for (scheme in listOf(FULL_PINYIN, SHUANGPIN)) {
+            for (style in listOf("pinyin", "raw")) {
+                assertEquals("$scheme $style", "QU", shown(style, scheme) { type("QU") })
+                assertEquals("$scheme $style", "Qu", shown(style, scheme) { type("Qu") })
+            }
         }
     }
 }

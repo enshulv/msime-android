@@ -434,6 +434,18 @@ std::string preedit(const LocalCandidates &local, const std::vector<Candidate> &
     return joined(local.segments) + spelled_preedit(shown, typed);
 }
 
+std::string in_typed_case(std::string line, const LocalCandidates &local, const SessionOptions &options,
+                          const CompositionView &composition) {
+    const auto is_capital = [](char ch) { return ch >= 'A' && ch <= 'Z'; };
+    const std::string &typed = composition.literal();
+    const bool own_line = local.taken_by_mode || !local.reading_line.empty() || traits_of(options.scheme).spells_zhuyin;
+    if (options.mode != InputMode::Chinese || own_line || composition.origin == CompositionOrigin::Grid ||
+        std::none_of(typed.begin(), typed.end(), is_capital))
+        return line;
+    if (local.helpcode.active() && !is_capital(typed.front())) return line;
+    return joined(local.segments) + typed;
+}
+
 std::string reading_key(const CompositionReading &reading, const std::string &raw) {
     if (reading.taken_by_mode) return raw;
     std::string key;
