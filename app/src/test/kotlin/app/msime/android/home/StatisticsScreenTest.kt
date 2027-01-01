@@ -1,6 +1,7 @@
 package app.msime.android.home
 
 import android.content.DialogInterface
+import android.graphics.Rect
 import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
@@ -17,6 +18,8 @@ import app.msime.android.data.statisticsExecutor
 import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
 import app.msime.android.testing.permit
+import app.msime.android.theme.Ui
+import com.google.android.material.card.MaterialCardView
 import java.time.LocalDate
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -76,6 +79,44 @@ class StatisticsScreenTest {
 
     private fun countBeforeTheUpgrade() {
         settings.raw().edit().putInt("stats_chars", 42).putInt("stats_keys", 77).commit()
+    }
+
+    private fun StatisticsActivity.edges(chart: View): List<Int> {
+        val card = generateSequence(chart.parent) { it.parent }.filterIsInstance<MaterialCardView>().first()
+        val spot = Rect(0, 0, chart.width, chart.height).also { it.offset(chart.scrollX, chart.scrollY) }
+        card.offsetDescendantRectToMyCoords(chart, spot)
+        return listOf(spot.left, card.width - spot.right, card.height - spot.bottom)
+    }
+
+    @Test
+    fun theHourLabelsKeepAwayFromTheCardEdge() {
+        write()
+        val screen = open()
+        val bars = screen.views().filterIsInstance<HourBarsView>().single()
+        val room = Ui.dp(screen, 16f)
+        assertTrue("${screen.edges(bars)}", screen.edges(bars).all { it >= room })
+    }
+
+    @Test
+    fun theHeatCalendarSitsInsideItsCardAndLeavesNoBlankLineBelow() {
+        write()
+        val screen = open()
+        val heat = screen.views().filterIsInstance<HeatCalendarView>().single()
+        val frame = heat.parent as View
+        val room = Ui.dp(screen, 16f)
+        assertTrue("${screen.edges(frame)}", screen.edges(frame).all { it >= room })
+        assertTrue("${screen.edges(frame)}", screen.edges(frame).last() <= room + Ui.dp(screen, 2f))
+    }
+
+    @Test
+    fun theClearButtonSitsAtTheRightWithRoomBesideIt() {
+        write()
+        val screen = open()
+        val clear = screen.views().filterIsInstance<TextView>().first { it.text.toString() == "清空统计数据" }
+        val (left, right, bottom) = screen.edges(clear)
+        assertEquals(Ui.dp(screen, 16f), right)
+        assertTrue("$left", left > right * 2)
+        assertTrue("$bottom", bottom >= Ui.dp(screen, 12f))
     }
 
     @Test

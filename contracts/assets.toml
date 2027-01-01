@@ -501,3 +501,9 @@ path = "docs/features/images/voice-panel.png"
 sha256 = "357e9c824e2043227b0e1a41421f112e3150d3e8be0ac0456162389b9bb50134"
 source = "本项目界面在 Android 模拟器上的截图，仅用于界面对照"
 license = "GPL-3.0-only"
+
+[[asset]]
+path = "docs/features/images/statistics-charts.png"
+sha256 = "0f9cf62e53b753930b4bc48039605871f355d554de4fb05a857a9177d1b2a868"
+source = "本项目界面在 Android 模拟器上的截图，仅用于界面对照"
+license = "GPL-3.0-only"

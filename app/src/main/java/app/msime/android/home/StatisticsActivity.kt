@@ -6,6 +6,8 @@ package app.msime.android.home
 
 import android.os.Bundle
 import android.util.TypedValue
+import android.view.Gravity
+import android.view.View
 import android.view.ViewGroup
 import android.widget.CompoundButton
 import android.widget.HorizontalScrollView
@@ -32,6 +34,8 @@ import app.msime.android.theme.pageContent
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.time.LocalDate
 import kotlin.math.roundToInt
+
+private const val CARD_EDGE_DP = 16f
 
 class StatisticsActivity : AppCompatActivity() {
     private lateinit var settings: SettingsStore
@@ -123,19 +127,23 @@ class StatisticsActivity : AppCompatActivity() {
         val peak = summary.peak?.let { onDate(chars(it.chars), it.date) } ?: "–"
         metric(speeds, getString(R.string.statistics_peak), peak)
 
-        val calendar = section(R.string.statistics_calendar)
+        val calendar = chartSection(R.string.statistics_calendar)
         val picked = TextView(this)
+        picked.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+        picked.setPadding(0, Ui.dp(this, 10f), 0, 0)
+        picked.visibility = View.GONE
         val scroll = HorizontalScrollView(this)
         scroll.addView(
             HeatCalendarView(this, heatCalendar(snapshot.days, today)) {
                 picked.text = getString(R.string.statistics_picked, it.date.toString(), it.chars)
+                picked.visibility = View.VISIBLE
             }
         )
         calendar.addView(scroll)
         calendar.addView(picked)
         scroll.post { scroll.fullScroll(HorizontalScrollView.FOCUS_RIGHT) }
 
-        val hours = section(R.string.statistics_hours)
+        val hours = chartSection(R.string.statistics_hours)
         hours.addView(
             HourBarsView(this, hoursOf(snapshot.hours, today)),
             LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 120f))
@@ -213,7 +221,9 @@ class StatisticsActivity : AppCompatActivity() {
             LinearLayout.LayoutParams.WRAP_CONTENT,
             LinearLayout.LayoutParams.WRAP_CONTENT
         )
-        clearParams.setMargins(0, Ui.dp(this, 8f), 0, Ui.dp(this, 14f))
+        val edge = Ui.dp(this, CARD_EDGE_DP)
+        clearParams.gravity = Gravity.END
+        clearParams.setMargins(edge, Ui.dp(this, 4f), edge, Ui.dp(this, 12f))
         cleanup.addView(clear, clearParams)
     }
 
@@ -222,6 +232,11 @@ class StatisticsActivity : AppCompatActivity() {
         val card = Ui.card(this)
         body.addView(card)
         return inner(card)
+    }
+
+    private fun chartSection(title: Int): LinearLayout = section(title).also {
+        val edge = Ui.dp(this, CARD_EDGE_DP)
+        it.setPadding(edge, edge, edge, edge)
     }
 
     private fun metric(parent: LinearLayout, name: String, value: String) {
