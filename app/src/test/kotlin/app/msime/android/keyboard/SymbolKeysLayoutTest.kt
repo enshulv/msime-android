@@ -47,6 +47,28 @@ class SymbolKeysLayoutTest {
     }
 
     @Test
+    fun theCombinedRowPutsTheLanguageKeyAheadOfTheComma() {
+        for (rows in listOf(KeyboardLayouts.qwerty(), KeyboardLayouts.fourteenKey(), KeyboardLayouts.romaji())) {
+            val row = KeyboardLayouts.combined(rows).last()
+            assertEquals(
+                listOf(
+                    KeyAction.NumberPage,
+                    KeyAction.Language,
+                    KeyAction.Punctuation(','),
+                    KeyAction.Space,
+                    KeyAction.Punctuation('.'),
+                    KeyAction.Enter
+                ),
+                faces(row)
+            )
+            assertEquals(
+                listOf(KeyAction.ModeLetters, KeyAction.PanelSearch, KeyAction.Delete, KeyAction.Space),
+                faces(checkNotNull(PanelBottomRow.from(row, "ABC"))).take(4)
+            )
+        }
+    }
+
+    @Test
     fun theNumberGridKeepsAThreeByThreeBlockAboveZero() {
         val rows = KeyboardLayout.NUMBER_GRID.rows()
         assertEquals("123456789", rows.take(3).flatMap { it.take(3) }.map { it.label }.joinToString(""))

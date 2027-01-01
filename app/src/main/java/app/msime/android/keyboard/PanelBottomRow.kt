@@ -8,7 +8,7 @@ internal object PanelBottomRow {
     fun from(row: List<KeyboardLayouts.Key>, back: String): List<KeyboardLayouts.Key>? {
         if (row.none(::leadsAway) || row.any { it.action == KeyAction.ModeLetters }) return null
         val deletes = row.any { it.action == KeyAction.Delete }
-        return searchable(row).map { key ->
+        return searchable(commaFirst(row)).map { key ->
             when {
                 leadsAway(key) -> KeyboardLayouts.Key.fn(back, KeyAction.ModeLetters, key.weight)
 
@@ -20,6 +20,12 @@ internal object PanelBottomRow {
                 else -> key
             }
         }
+    }
+
+    private fun commaFirst(row: List<KeyboardLayouts.Key>): List<KeyboardLayouts.Key> {
+        val comma = row.indexOfFirst { it.action == KeyAction.Punctuation(',') }
+        if (comma < 1 || row[comma - 1].action != KeyAction.Language) return row
+        return row.toMutableList().also { it.add(comma - 1, it.removeAt(comma)) }
     }
 
     private fun searchable(row: List<KeyboardLayouts.Key>): List<KeyboardLayouts.Key> {
